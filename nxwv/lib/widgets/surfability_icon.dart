@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:nxwv/constants.dart';
-import 'package:nxwv/models/surf_event_model.dart';
+import 'package:nxwv/utils/constants.dart';
+import 'package:nxwv/utils/models/surf_event_model.dart';
 import 'package:nxwv/widgets/hourly_score_bar_chart.dart';
 
 /*

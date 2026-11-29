@@ -1,13 +1,20 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:nxwv/models/surf_event_model.dart';
-import 'package:nxwv/repos/surf_event_repo.dart';
+import 'package:nxwv/utils/models/surf_event_model.dart';
+import 'package:nxwv/utils/services/surf_event_service.dart';
 
 class SurfEventsStreamNotifier extends StreamNotifier<List<SurfEvent>> {
   @override
-  Stream<List<SurfEvent>> build() {
-    final repo = ref.watch(surfEventRepoProvider);
-    final Stream<List<SurfEvent>> surfStream = repo.watchForecasts();
-    return surfStream;
+  Stream<List<SurfEvent>> build() async* {
+    // Rebuilds (and cancels the old stream) whenever a new run_at appears.
+    final latestRunAt = ref.watch(latestRunAtProvider).value;
+    print('latestRunAt: $latestRunAt');
+    if (latestRunAt == null) {
+      yield const [];
+      return;
+    }
+    yield* ref
+        .watch(surfEventServiceProvider)
+        .streamDailySurfEvents(latestRunAt);
   }
 }
 
