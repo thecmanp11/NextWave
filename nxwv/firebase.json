@@ -1,14 +1,28 @@
 {
-    "flutter": {
-        "platforms": {
-            "dart": {
-                "lib/firebase_options.dart": {
-                    "projectId": "nextwave-9e992",
-                    "configurations": {
-                        "web": "1:1009200228821:web:42aa896c7ab9a9eacb755c"
-                    }
-                }
-            }
+  "flutter": {
+    "platforms": {
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "nextwave-9e992",
+          "configurations": {
+            "web": "1:1009200228821:web:42aa896c7ab9a9eacb755c"
+          }
         }
+      }
     }
+  },
+  "hosting": {
+    "public": "public",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
+  }
 }
