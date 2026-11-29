@@ -35,7 +35,14 @@ class HomeBase extends StatelessWidget {
           'NX🧿WV',
           style: NwTextStyles.title.c(kNwMint).bold().copyWith(fontSize: 44),
         ),
+        leading: Image.asset(
+          'assets/images/logo/next_wave_white.png',
+          width: 200,
+          height: 200,
+          fit: BoxFit.contain,
+        ),
       ),
+
       body: Column(
         children: [
           SizedBox(height: 44),
