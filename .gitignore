@@ -29,4 +29,6 @@ events.json
 *venv
 *-credentials.json
 service-account*.json
+/secrets
 secrets.md
+run.sh

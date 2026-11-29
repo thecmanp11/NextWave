@@ -12,6 +12,9 @@ import xarray as xr
 import copernicusmarine
 from spots import SPOTS
 
+from auth import ensure_auth
+from fs import write_surf_events
+
 BBOX = dict(
     minimum_longitude=18.0,
     maximum_longitude=30.5,
@@ -36,15 +39,6 @@ WAVE_VARS = [
 now = datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0)
 START, END = now - timedelta(hours=6), now + timedelta(days=7)
 FORECAST_DAYS = max(1, math.ceil((END - START).total_seconds() / 86400.0))
-
-
-def ensure_auth() -> None:
-    user = os.getenv("COPERNICUSMARINE_SERVICE_USERNAME")
-    pwd = os.getenv("COPERNICUSMARINE_SERVICE_PASSWORD")
-    if user and pwd:
-        copernicusmarine.login(username=user, password=pwd, check_credentials_valid=False)
-    else:
-        copernicusmarine.login()
 
 
 def nearest_ocean_cell(mask_or_wave_2d: xr.DataArray, lat: float, lon: float) -> tuple[int, int]:
@@ -153,26 +147,27 @@ def to_hour_records(df: pd.DataFrame, depth_m: float | None) -> list[dict]:
     return records
 
 
-def main() -> None:
+def run_pipeline(download_data=True):
     ensure_auth()
 
-    # copernicusmarine.subset(
-    #     dataset_id=STATIC_DATASET_ID,
-    #     output_filename="static.nc",
-    #     output_directory="data",
-    #     overwrite=True,
-    #     **BBOX,
-    # )
-    # copernicusmarine.subset(
-    #     dataset_id=WAVE_DATASET_ID,
-    #     variables=WAVE_VARS,
-    #     start_datetime=START.strftime("%Y-%m-%dT%H:%M:%SZ"),
-    #     end_datetime=END.strftime("%Y-%m-%dT%H:%M:%SZ"),
-    #     output_filename="waves.nc",
-    #     output_directory="data",
-    #     overwrite=True,
-    #     **BBOX,
-    # )
+    if download_data:
+        copernicusmarine.subset(
+            dataset_id=STATIC_DATASET_ID,
+            output_filename="static.nc",
+            output_directory="data",
+            overwrite=True,
+            **BBOX,
+        )
+        copernicusmarine.subset(
+            dataset_id=WAVE_DATASET_ID,
+            variables=WAVE_VARS,
+            start_datetime=START.strftime("%Y-%m-%dT%H:%M:%SZ"),
+            end_datetime=END.strftime("%Y-%m-%dT%H:%M:%SZ"),
+            output_filename="waves.nc",
+            output_directory="data",
+            overwrite=True,
+            **BBOX,
+        )
 
     with xr.open_dataset("data/static.nc") as s_raw:
         static_ds = s_raw.load()
@@ -212,9 +207,11 @@ def main() -> None:
     # chronological order across all spots
     # events.sort(key=lambda e: e["start"])
 
-    with open("surf_engine/local_results.json", "w", encoding="utf-8") as f:
-        json.dump(events, f, indent=2)
+    # dump local .json
+    # with open("surf_engine/local_results.json", "w", encoding="utf-8") as f:
+    #     json.dump(events, f, indent=2)
 
+    # write data to firestore
+    n = write_surf_events(events)
+    print(f"Wrote {n} surf events to Firestore")
 
-if __name__ == "__main__":
-    main()

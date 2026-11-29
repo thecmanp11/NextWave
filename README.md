@@ -2,13 +2,12 @@
 software to generate events based on surfable locations in the mediterranean sea
 
 # Mechanics
-GitHub Actions runs coprn.py
+GitHub Actions runs main.py
 it downloads data from Copernicus
 sends .json to Rust engine
 Rust engine computes and spits out .json
 python writes it to firestore
-
-
+flutter app streams firestore data
 
 
 

@@ -35,9 +35,6 @@ like Wind (this get's a simple readable score)
 
 currently assuming offshore waves = beach waves which is not true
 
-# store data
-locally or cloud?
-
 # design UI
 need to implement filters
 NXWV wave as the web app icon for browser

@@ -101,6 +101,7 @@ class SurfSpot {
 class SurfSpotNotifier extends AsyncNotifier<Map<String, SurfSpot>> {
   @override
   Future<Map<String, SurfSpot>> build() async {
+    // TODO: manual batch write spots to fs collection
     final raw = await rootBundle.loadString('assets/data/spots.json');
     final decoded = jsonDecode(raw) as Map<String, dynamic>;
     return decoded.map(
