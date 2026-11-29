@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:nxwv/constants.dart';
+import 'package:nxwv/utils/constants.dart';
 
 // import 'package:flutter/math.dart' as math; // Optional if using radians explicitly, or just use doubles
 

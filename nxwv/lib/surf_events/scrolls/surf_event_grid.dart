@@ -2,8 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:nxwv/constants.dart';
-import 'package:nxwv/models/surf_event_model.dart';
+import 'package:nxwv/utils/constants.dart';
+import 'package:nxwv/utils/models/surf_event_model.dart';
 import 'package:nxwv/surf_events/notifiers/surf_dates_set_notifier.dart';
 import 'package:nxwv/surf_events/notifiers/surf_event_stream_notifier.dart';
 import 'package:nxwv/surf_events/ui/surf_event_grid_cell.dart';

@@ -1,6 +1,7 @@
 import 'dart:ui';
 
-import 'package:nxwv/constants.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:nxwv/utils/constants.dart';
 
 /*
 firestore data model ideas:
@@ -30,6 +31,7 @@ enum Surfability {
 
 class SurfEvent {
   const SurfEvent({
+    required this.runAt,
     required this.spot,
     required this.start,
     required this.end,
@@ -41,6 +43,8 @@ class SurfEvent {
     this.hourlyScores,
   });
 
+  // datetime stamp on which this batch was run
+  final DateTime runAt;
   final String spot;
   final DateTime start;
   final DateTime end;
@@ -61,7 +65,18 @@ class SurfEvent {
       ),
     );
 
+    // Accepts a Firestore Timestamp or an ISO-8601 string.
+    DateTime parseDate(Object? v) => switch (v) {
+      Timestamp t => t.toDate().toUtc(),
+      String s => DateTime.parse(s),
+      _ => throw FormatException(
+        'SurfEvent parseDate: Unsupported date value - $v',
+      ),
+    };
+
     return SurfEvent(
+      // runAt: DateTime.parse(json['run_at'] as String),
+      runAt: parseDate(json['run_at']),
       spot: json['spot'] as String,
       start: DateTime.parse(json['start'] as String),
       end: DateTime.parse(json['end'] as String),

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:nxwv/constants.dart';
-import 'package:nxwv/models/spot_model.dart';
+import 'package:nxwv/utils/constants.dart';
+import 'package:nxwv/utils/models/spot_model.dart';
 
 class RegionalIcon extends StatelessWidget {
   const new({

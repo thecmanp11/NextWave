@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:nxwv/models/surf_event_model.dart';
-import 'package:nxwv/repos/surf_event_repo.dart';
+import 'package:nxwv/utils/models/surf_event_model.dart';
+import 'package:nxwv/utils/repos/surf_event_repo.dart';
 import 'package:nxwv/surf_events/notifiers/surf_event_stream_notifier.dart';
 
 /*
