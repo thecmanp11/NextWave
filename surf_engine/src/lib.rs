@@ -305,6 +305,7 @@ fn assess_waves(spot: &Spot, h: &Hour) -> WaveDecision {
         if power_kw_m < min_p {
             reasons.push("too weak");
         }
+        // TODO: add too powerful, must be a HIGH bar.. if it's below this, but still "too powerful", just degrade the rating.
     }
 
     // Swell-to-total energy fraction (0 = pure wind sea, 1 = pure swell)
