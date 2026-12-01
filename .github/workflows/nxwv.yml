@@ -2,7 +2,7 @@ name: nxwv
 
 on:
   schedule:
-    - cron: "30 8 * * *"     # once a day at 08:30 UTC
+    - cron: "38 8 * * *"     # once a day at 08:38 UTC
   workflow_dispatch: # lets you run it manually from the Actions tab
 
 concurrency:

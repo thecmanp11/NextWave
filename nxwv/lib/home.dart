@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:nxwv/utils/constants.dart';
 import 'package:nxwv/surf_events/scrolls/surf_event_grid.dart';
 import 'package:nxwv/surf_events/ui/surf_event_filters.dart';
+import 'package:nxwv/widgets/multicolor_hamburger_icon.dart';
+import 'package:nxwv/widgets/surfability_ratings.dart';
 
 class HomeBase extends StatelessWidget {
   const new({super.key});
@@ -41,7 +43,18 @@ class HomeBase extends StatelessWidget {
           height: 200,
           fit: BoxFit.contain,
         ),
+
+        actions: [
+          Builder(
+            builder: (context) => IconButton(
+              // icon: const Icon(Icons.menu),
+              icon: MultiColorHamburgerIcon(),
+              onPressed: () => Scaffold.of(context).openEndDrawer(),
+            ),
+          ),
+        ],
       ),
+      endDrawer: HomeBaseDrawer(),
 
       body: Column(
         children: [
@@ -49,6 +62,51 @@ class HomeBase extends StatelessWidget {
           // SurfEventFilters(),
           SurfEventGrid(),
         ],
+      ),
+    );
+  }
+}
+
+class HomeBaseDrawer extends StatelessWidget {
+  const new({
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Drawer(
+      backgroundColor: kNwBkg,
+      child: SafeArea(
+        child: ListView(
+          children: [
+            // HEADER
+            Image.asset(
+              'assets/images/logo/next_wave_white.png',
+              width: 200,
+              height: 200,
+              fit: BoxFit.contain,
+            ),
+            Text('Surfability Ratings', style: NwTextStyles.title),
+            SurfabilityRatings(),
+            SizedBox(height: 44),
+            ListTile(
+              leading: const Icon(Icons.info_outline),
+              title: const Text('About'),
+              onTap: () {
+                Navigator.pop(context); // closes the drawer
+                // TODO: then navigate or do something
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.info_outline),
+              title: const Text('Data Sources'),
+              onTap: () {
+                Navigator.pop(context); // closes the drawer
+                // TODO: pop up bottom sheet
+              },
+            ),
+          ],
+        ),
       ),
     );
   }

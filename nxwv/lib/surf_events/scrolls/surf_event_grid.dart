@@ -45,7 +45,6 @@ class SurfEventGrid extends ConsumerWidget {
                 itemCount: dateSet.length,
                 itemBuilder: (context, index) {
                   final surfDate = dateSet[index];
-
                   final sortedEvents =
                       surfEvents
                           .where(
