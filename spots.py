@@ -4,8 +4,8 @@ SPOTS["lagouvardos"] = dict(
     region="Peloponnese",          # Messinia, west coast
 
     # Location (beach itself; wave_point() snaps to the nearest sea cell)
-    lat=37.09,
-    lon=21.58,
+    lat=37.091626,
+    lon=21.581280,
 
     # Geometry, all "coming from" degrees
     facing=260,                    # beach looks WSW/W (map shows a N-S coast, sea to the west)
@@ -129,7 +129,40 @@ SPOTS["messakti"] = dict(
     notes="Works almost only on summer meltemi wind-sea. Wind and waves arrive together.",
 )
 
-# TODO: liani ammos, Davis, tinos, Crete (chrisi akti, falarsana)
+SPOTS["liani_ammos"] = dict(
+    name="Liani Ammos",
+    region="Evia",                 # east coast of Evia, Aegean side near Aliveri/Klimaki
+
+    # Location (beach at the head of the bay; wave_point() snaps to the nearest sea cell)
+    lat=38.393910,
+    lon=24.182784,
+
+    # Geometry, all "coming from" degrees
+    facing=27,                     # bay opens NNE (swell arrow NNE 27 on the forecast page)
+    window=15,                     # swell window ~12-42 read off the map wedge, narrow bay mouth
+    ideal_swell_dir=(15, 40),      # NNE, centre of the window
+
+    # Size and period (starting guesses, tune from real sessions)
+    min_hs=1.5,                    # model Hs is offshore; sheltered bay shows ~0.4-0.65x of it
+    max_hs=4.0,                    # above this, closes out / too much
+    min_period=4.0,                # Aegean northerly wind sea is short and steep
+    ideal_period=(5.0, 9.0),
+
+    min_power_kw_m=5.0,      # below this: too weak
+    ideal_power_kw_m=15.0,    # full energy score at or above this
+
+    # Wind, relative to facing 27 (offshore blows from the SSW, over the land)
+    offshore_dir=(165, 250),
+    max_onshore_kn=20,             # N/NE wind makes the waves here, but a gale turns it to mush
+    max_offshore_kn=20,
+    max_crossshore_kn=15,
+
+    # Type
+    break_type="beach/bay",
+    notes="Bay open to the NNE on the Aegean side. Works on N/NNE wind-sea and swell with S/SW wind.",
+)
+
+# TODO: Davis, tinos, Crete (chrisi akti, falarsana)
 
 
 

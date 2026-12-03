@@ -31,4 +31,5 @@ events.json
 service-account*.json
 /secrets
 secrets.md
+*.DS_Store
 run.sh

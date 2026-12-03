@@ -9,6 +9,17 @@ pub const LAST_LIGHT_DEG: f64 = -8.0;
 pub const DEEP_WATER_POWER_COEFF: f64 = 0.49;
 pub const GRAVITY: f64 = 9.80665;
 
+// Heavy-surf handling, as multiples of each spot's own ideal power.
+// Above HEAVY: still surfable, but the score is capped to the lowest tier.
+// Above MAX: treated as a storm and excluded.
+pub const HEAVY_POWER_RATIO: f64 = 2.5;
+pub const MAX_POWER_RATIO: f64 = 6.0;
+
+// TODO: these are fairly hard caps... maybe make it more relative.
+// Cap slides from TOP (just past HEAVY) down to BOTTOM (at MAX); match the "surfable" band.
+pub const HEAVY_CAP_TOP: f64 = 55.0;
+pub const HEAVY_CAP_BOTTOM: f64 = 35.0;
+
 #[derive(Deserialize, Clone, Debug)]
 pub struct WaveSystem {
     pub hs: Option<f64>,
