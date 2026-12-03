@@ -12,17 +12,19 @@ plus a SurfQuality chart for the spot/day by hour
 */
 
 class SurfabilityIcon extends StatelessWidget {
-  const new({
+  const SurfabilityIcon({
     super.key,
-    required this.surfability,
-    this.hourlyScores,
+    required this.surfEvent,
   });
 
-  final Surfability surfability;
-  final Map<DateTime, double>? hourlyScores;
+  final SurfEvent surfEvent;
 
   @override
   Widget build(BuildContext context) {
+    final Surfability surfability = surfEvent.label;
+    final Map<DateTime, double>? hourlyScores = surfEvent.hourlyScores;
+    final Map<DateTime, HourlyNotes>? hourlyNotes = surfEvent.hourlyNotes;
+
     final name = surfability.name;
     final color = surfability.color;
 
@@ -38,7 +40,7 @@ class SurfabilityIcon extends StatelessWidget {
           Text(name, style: NwTextStyles.bodyMedium.c(color).bold()),
 
           // BAR
-          HourlyScoreBarChart(hourlyScores: hourlyScores),
+          HourlyScoreBarChart(surfEvent: surfEvent),
         ],
       ),
     );

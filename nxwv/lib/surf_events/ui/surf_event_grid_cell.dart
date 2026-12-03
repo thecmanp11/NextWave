@@ -23,12 +23,15 @@ class SurfEventGridCell extends ConsumerWidget {
     final spot = surfEvent.spot;
     final label = surfEvent.label;
     final hourlyScores = surfEvent.hourlyScores;
+    final hourlyNotes = surfEvent.hourlyNotes;
 
     // joins
     final spotsMap = ref.watch(surfSpotProvider).value ?? const {};
     final spotData = spotsMap[spot];
     // TODO: sexify
     final spotName = spotData == null ? spot : spotData.name;
+
+    print('$spotName - $startDate: ${hourlyNotes.length} notes');
 
     return Container(
       height: 240,
@@ -58,10 +61,7 @@ class SurfEventGridCell extends ConsumerWidget {
 
                 // 3. Surfability
                 Center(
-                  child: SurfabilityIcon(
-                    surfability: label,
-                    hourlyScores: hourlyScores,
-                  ),
+                  child: SurfabilityIcon(surfEvent: surfEvent),
                 ),
 
                 // 4. time

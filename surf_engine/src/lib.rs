@@ -2,6 +2,9 @@ use std::collections::BTreeMap;
 use chrono::{DateTime, Timelike, Utc};
 use serde::{Deserialize, Serialize};
 
+pub mod notes;
+pub use notes::{HourNotes, Note, Polarity};
+
 // TWO hour max gap for bare min surfability until time range is broken up
 pub const MAX_GAP: usize = 2;
 // civil twilight is -6, REAL night night is -12
@@ -11,20 +14,33 @@ pub const GRAVITY: f64 = 9.80665;
 
 // Heavy-surf handling, as multiples of each spot's own ideal power.
 // Above HEAVY: still surfable, but the score is capped to the lowest tier.
-// Above MAX: treated as a storm and excluded.
+// Above MAX: treated as a storm and excluded. should be quite high ceiling
 pub const HEAVY_POWER_RATIO: f64 = 2.5;
 pub const MAX_POWER_RATIO: f64 = 6.0;
 
 // TODO: these are fairly hard caps... maybe make it more relative.
-// Cap slides from TOP (just past HEAVY) down to BOTTOM (at MAX); match the "surfable" band.
+// Cap slides from TOP (just past HEAVY) down to BOTTOM (at MAX); 
+// match the "surfable" band; so too heavy is always surfable, but not higher quality like works or ON... 
+// TODO: make SURE this never undercuts legit heavy good days
 pub const HEAVY_CAP_TOP: f64 = 55.0;
 pub const HEAVY_CAP_BOTTOM: f64 = 35.0;
+
+// Offshore wind quality starts dropping above this (scoring in assess_wind; notes.rs reads it too).
+pub const OFFSHORE_CLEAN_KN: f64 = 14.0;
+
 
 #[derive(Deserialize, Clone, Debug)]
 pub struct WaveSystem {
     pub hs: Option<f64>,
     pub period: Option<f64>,
     pub direction: Option<f64>,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum WindRel {
+    Offshore,
+    Cross,
+    Onshore,
 }
 
 #[derive(Deserialize, Clone, Debug)]
@@ -62,12 +78,9 @@ pub struct Spot {
     pub ideal_power_kw_m: Option<f64>,
 }
 
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub enum WindRel {
-    Offshore,
-    Cross,
-    Onshore,
-}
+/// --------
+// DECISIONS
+/// --------
 
 #[derive(Debug)]
 struct WaveDecision {
@@ -78,6 +91,7 @@ struct WaveDecision {
     direction: f64,
     power_kw_m: f64,
     clean_ratio: f64,
+    notes: Vec<Note>,
 }
 
 #[derive(Debug)]
@@ -86,14 +100,17 @@ struct WindDecision {
     reasons: Vec<&'static str>,
     rel: WindRel,
     quality: f64,
+    notes: Vec<Note>,
 }
 
 #[derive(Debug)]
 struct ContextDecision {
     ok: bool,
     reasons: Vec<&'static str>,
+    notes: Vec<Note>,
 }
 
+// evaluate each hour
 #[derive(Serialize, Clone, Debug)]
 pub struct HourEval {
     pub time: DateTime<Utc>,
@@ -101,9 +118,10 @@ pub struct HourEval {
     pub reasons: Vec<&'static str>,
     pub score: f64,
     pub power_kw_m: f64,
+    notes: Vec<Note>,
 }
 
-// data output
+// data output - surfable sessions
 #[derive(Serialize, Clone, Debug)]
 pub struct Session {
     pub spot: String,
@@ -114,6 +132,8 @@ pub struct Session {
     pub mean_score: f64,
     pub surfable_hours: usize,
     pub hourly_scores: BTreeMap<String, f64>,
+    // only hours that have at least one note; same keys as hourly_scores
+    pub hourly_notes: BTreeMap<String, HourNotes>,
 }
 
 // ==================== SHARED GEOMETRY & MATH ====================
@@ -230,6 +250,18 @@ impl WaveSystem {
     }
 }
 
+// get the ideal power per spot
+fn ideal_power(spot: &Spot) -> f64 {
+    spot.ideal_power_kw_m.unwrap_or(8.0).max(1.0)
+}
+// POWER CEILING based on ideal power
+fn max_power(spot: &Spot) -> f64 {
+    ideal_power(spot) * MAX_POWER_RATIO
+}
+// Always leaves a soft zone below the hard cutoff, even with a low override.
+fn heavy_power(spot: &Spot) -> f64 {
+    ideal_power(spot) * HEAVY_POWER_RATIO
+}
 
 // ==================== DECISION GROUP 1: WAVES ====================
 fn assess_waves(spot: &Spot, h: &Hour) -> WaveDecision {
@@ -316,7 +348,9 @@ fn assess_waves(spot: &Spot, h: &Hour) -> WaveDecision {
         if power_kw_m < min_p {
             reasons.push("too weak");
         }
-        // TODO: add too powerful, must be a HIGH bar.. if it's below this, but still "too powerful", just degrade the rating.
+    }
+    if power_kw_m > max_power(spot) {
+        reasons.push("too powerful");
     }
 
     // Swell-to-total energy fraction (0 = pure wind sea, 1 = pure swell)
@@ -329,6 +363,9 @@ fn assess_waves(spot: &Spot, h: &Hour) -> WaveDecision {
     };
     let clean_ratio = (0.35 + 0.65 * swell_energy_share).clamp(0.0, 1.0);
 
+    // fill notes
+    let notes = notes::wave_notes(spot, hs, period, direction, power_kw_m, clean_ratio, max_angle,);
+
     WaveDecision {
         ok: reasons.is_empty(),
         reasons,
@@ -337,6 +374,7 @@ fn assess_waves(spot: &Spot, h: &Hour) -> WaveDecision {
         direction,
         power_kw_m,
         clean_ratio,
+        notes,
     }
 }
 
@@ -361,7 +399,8 @@ fn assess_wind(spot: &Spot, h: &Hour, hs: f64) -> WindDecision {
 
     let quality = match rel {
         WindRel::Offshore => {
-            let over_excess = (peak_kn - 14.0).max(0.0) / 14.0;
+            let over_excess = (peak_kn - OFFSHORE_CLEAN_KN).max(0.0) / OFFSHORE_CLEAN_KN;
+
             let small_wave_chop = if hs < 1.0 && h.wind_kn > 12.0 {
                 ((h.wind_kn - 12.0) / 15.0).clamp(0.0, 0.35)
             } else {
@@ -380,11 +419,14 @@ fn assess_wind(spot: &Spot, h: &Hour, hs: f64) -> WindDecision {
         }
     };
 
+    let notes = notes::wind_notes(spot, rel, h.wind_kn, peak_kn);
+
     WindDecision {
         ok: reasons.is_empty(),
         reasons,
         rel,
         quality,
+        notes,
     }
 }
 
@@ -443,12 +485,14 @@ fn solar_elevation_degrees(time: DateTime<Utc>, lat: f64, lon: f64) -> f64 {
 
 fn assess_context(spot: &Spot, h: &Hour) -> ContextDecision {
     let mut reasons = Vec::new();
-    if solar_elevation_degrees(h.time, spot.lat, spot.lon) <= LAST_LIGHT_DEG {
+    let elevation = solar_elevation_degrees(h.time, spot.lat, spot.lon);
+    if elevation <= LAST_LIGHT_DEG {
         reasons.push("too dark");
-    }
+    } 
     ContextDecision {
         ok: reasons.is_empty(),
         reasons,
+        notes: notes::light_notes(elevation),
     }
 }
 
@@ -473,7 +517,15 @@ fn final_score(spot: &Spot, w: &WaveDecision, wi: &WindDecision) -> f64 {
     let dir_q = dir_alignment_score(spot, w.direction);
 
     let quality = 0.30 * period_q + 0.35 * wi.quality + 0.20 * dir_q + 0.15 * w.clean_ratio;
-    (100.0 * energy * hs_factor * quality).clamp(1.0, 100.0)
+    
+    let mut score = 100.0 * energy * hs_factor * quality;
+
+    let heavy_p = heavy_power(spot);
+    if w.power_kw_m > heavy_p {
+        let t = ((w.power_kw_m - heavy_p) / (max_power(spot) - heavy_p).max(1e-6)).clamp(0.0, 1.0);
+        score = score.min(HEAVY_CAP_TOP - t * (HEAVY_CAP_TOP - HEAVY_CAP_BOTTOM));
+    }
+    score.clamp(1.0, 100.0)
 }
 
 pub fn evaluate(spot: &Spot, h: &Hour) -> HourEval {
@@ -485,6 +537,8 @@ pub fn evaluate(spot: &Spot, h: &Hour) -> HourEval {
     reasons.extend(ctx.reasons);
     reasons.extend(w.reasons.iter().copied());
     reasons.extend(wi.reasons.iter().copied());
+
+    let notes = notes::merge(&[&ctx.notes, &w.notes, &wi.notes]);
 
     let surfable = w.ok && wi.ok && ctx.ok;
     let score = if surfable {
@@ -499,6 +553,7 @@ pub fn evaluate(spot: &Spot, h: &Hour) -> HourEval {
         reasons,
         score,
         power_kw_m: w.power_kw_m,
+        notes,
     }
 }
 
@@ -535,6 +590,12 @@ pub fn sessions(spot: &str, evals: &[HourEval], min_hours: usize) -> Vec<Session
                 .map(|x| (x.time.to_rfc3339(), x.score))
                 .collect();
 
+            // notes per surfable hour; hours with no notes are left out entirely
+            let hourly_notes: BTreeMap<String, HourNotes> = on
+                .iter()
+                .filter_map(|x| notes::hour_notes(&x.notes).map(|n| (x.time.to_rfc3339(), n)))
+                .collect();
+
             Some(Session {
                 spot: spot.to_string(),
                 start: on.first()?.time,
@@ -544,6 +605,7 @@ pub fn sessions(spot: &str, evals: &[HourEval], min_hours: usize) -> Vec<Session
                 mean_score: mean,
                 surfable_hours: on.len(),
                 hourly_scores,
+                hourly_notes,
             })
         })
         .collect()

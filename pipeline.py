@@ -147,7 +147,7 @@ def to_hour_records(df: pd.DataFrame, depth_m: float | None) -> list[dict]:
     return records
 
 
-def run_pipeline(download_data=True):
+def run_pipeline(download_data=True, local_dump=False):
     ensure_auth()
 
     if download_data:
@@ -196,22 +196,22 @@ def run_pipeline(download_data=True):
         check=True,
     )
 
-    # with open("surf_engine/local_results.json", "w", encoding="utf-8") as f:
-    #     json.dump(json.loads(out.stdout), f, indent=2)
+    # if local tag to NOT write to cloud, just dump the data locally
+    if local_dump:
+        #  dump local .json
+        with open("surf_engine/local_results.json", "w", encoding="utf-8") as f:
+            json.dump(json.loads(out.stdout), f, indent=2)
 
-    results = json.loads(out.stdout)  # {spot_name: [event, ...]}
+    else:
+        results = json.loads(out.stdout)  # {spot_name: [event, ...]}
 
-    # Flat list of surf events; each event already carries its own "spot" field
-    events = [event for spot_events in results.values() for event in spot_events]
+        # Flat list of surf events; each event already carries its own "spot" field
+        events = [event for spot_events in results.values() for event in spot_events]
 
-    # chronological order across all spots
-    # events.sort(key=lambda e: e["start"])
+        # chronological order across all spots
+        # events.sort(key=lambda e: e["start"])
 
-    # dump local .json
-    # with open("surf_engine/local_results.json", "w", encoding="utf-8") as f:
-    #     json.dump(events, f, indent=2)
-
-    # write data to firestore
-    n = write_surf_events(events)
-    print(f"Wrote {n} surf events to Firestore")
+        # write data to firestore
+        n = write_surf_events(events)
+        print(f"Wrote {n} surf events to Firestore")
 

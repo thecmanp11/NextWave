@@ -52,7 +52,7 @@ SPOTS["krokala"] = dict(
     ideal_period=(6.0, 9.0),
 
     min_power_kw_m=5.0,      # below this: too weak
-    ideal_power_kw_m=15.0,    # full energy score at or above this
+    ideal_power_kw_m=20.0,    # full energy score at or above this
 
     # Wind, relative to facing 265 (offshore blows from the east)
     offshore_dir=(45, 135),

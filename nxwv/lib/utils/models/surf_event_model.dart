@@ -41,6 +41,7 @@ class SurfEvent {
     required this.label,
     required this.surfableHours,
     this.hourlyScores,
+    this.hourlyNotes = const {},
   });
 
   // datetime stamp on which this batch was run
@@ -54,16 +55,28 @@ class SurfEvent {
   final Surfability label;
   final int surfableHours;
   final Map<DateTime, double>? hourlyScores;
+  final Map<DateTime, HourlyNotes> hourlyNotes;
 
   factory SurfEvent.fromJson(Map<String, dynamic> json) {
+    // hourly_scores
     final rawHourly = json['hourly_scores'] as Map<String, dynamic>?;
-
     final parsedHourly = rawHourly?.map(
       (key, value) => MapEntry(
         DateTime.parse(key),
         (value as num).toDouble(),
       ),
     );
+
+    // hourly_notes
+    final rawNotes = json['hourly_notes'] as Map<String, dynamic>?;
+    final parsedNotes = rawNotes == null
+        ? const <DateTime, HourlyNotes>{}
+        : <DateTime, HourlyNotes>{
+            for (final entry in rawNotes.entries)
+              DateTime.parse(entry.key): HourlyNotes.fromJson(
+                entry.value as Map<String, dynamic>,
+              ),
+          };
 
     // Accepts a Firestore Timestamp or an ISO-8601 string.
     DateTime parseDate(Object? v) => switch (v) {
@@ -87,6 +100,45 @@ class SurfEvent {
       label: Surfability.fromPeakScore((json['peak_score'] as num).toDouble()),
       surfableHours: (json['surfable_hours'] as num).toInt(),
       hourlyScores: parsedHourly,
+      hourlyNotes: parsedNotes,
     );
   }
+}
+
+class HourlyNotes {
+  const HourlyNotes({
+    this.good = const [],
+    this.bad = const [],
+  });
+
+  final List<String> good;
+  final List<String> bad;
+
+  factory HourlyNotes.fromJson(Map<String, dynamic> json) {
+    return HourlyNotes(
+      good: (json['good'] as List<dynamic>? ?? const [])
+          .map((e) => e.toString())
+          .toList(),
+      bad: (json['bad'] as List<dynamic>? ?? const [])
+          .map((e) => e.toString())
+          .toList(),
+    );
+  }
+}
+
+String formatSnakeToSpacedCamel(String tag, {bool titleCase = true}) {
+  final parts = tag.split('_').where((part) => part.isNotEmpty).map((part) {
+    final lower = part.toLowerCase();
+    if (!titleCase) return lower;
+    return '${lower[0].toUpperCase()}${lower.substring(1)}';
+  });
+  return parts.join(' ');
+}
+
+String formatSnakeToSpaced(String tag) {
+  return tag
+      .split('_')
+      .where((part) => part.isNotEmpty)
+      .map((part) => part.toLowerCase())
+      .join(' ');
 }
