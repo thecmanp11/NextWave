@@ -48,7 +48,7 @@
             9.0
         ],
         "min_power_kw_m": 5.0,
-        "ideal_power_kw_m": 15.0,
+        "ideal_power_kw_m": 20.0,
         "offshore_dir": [
             45,
             135
@@ -125,7 +125,7 @@
         "lat": 38.39391,
         "lon": 24.182784,
         "facing": 27,
-        "window": 15,
+        "window": 35,
         "ideal_swell_dir": [
             15,
             40
@@ -148,5 +148,65 @@
         "max_crossshore_kn": 15,
         "break_type": "beach/bay",
         "notes": "Bay open to the NNE on the Aegean side. Works on N/NNE wind-sea and swell with S/SW wind."
+    },
+    "davis": {
+        "name": "Davis Beach",
+        "region": "Attica",
+        "lat": 37.954763,
+        "lon": 24.011061,
+        "facing": 25,
+        "window": 35,
+        "ideal_swell_dir": [
+            10,
+            40
+        ],
+        "min_hs": 1.0,
+        "max_hs": 3.0,
+        "min_period": 4.0,
+        "ideal_period": [
+            5.0,
+            8.0
+        ],
+        "min_power_kw_m": 5.0,
+        "ideal_power_kw_m": 15.0,
+        "offshore_dir": [
+            210,
+            290
+        ],
+        "max_onshore_kn": 22,
+        "max_offshore_kn": 20,
+        "max_crossshore_kn": 18,
+        "break_type": "beach/bay",
+        "notes": "East-facing Attica beach, narrow NNE swell window. Works on N/NNE wind-sea and swell with W/SW wind."
+    },
+    "chorefto": {
+        "name": "Chorefto",
+        "region": "Pelion",
+        "lat": 39.45435,
+        "lon": 23.12218,
+        "facing": 55,
+        "window": 50,
+        "ideal_swell_dir": [
+            40,
+            85
+        ],
+        "min_hs": 1.2,
+        "max_hs": 3.5,
+        "min_period": 4.0,
+        "ideal_period": [
+            5.0,
+            8.0
+        ],
+        "min_power_kw_m": 5.0,
+        "ideal_power_kw_m": 15.0,
+        "offshore_dir": [
+            185,
+            275
+        ],
+        "max_onshore_kn": 20,
+        "max_offshore_kn": 20,
+        "max_crossshore_kn": 15,
+        "break_type": "beach",
+        "notes": "Sloppy sand beach break, short-period ENE wind swell. Short rides, cross currents on the right."
     }
 }

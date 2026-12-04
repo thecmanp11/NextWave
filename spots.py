@@ -139,7 +139,7 @@ SPOTS["liani_ammos"] = dict(
 
     # Geometry, all "coming from" degrees
     facing=27,                     # bay opens NNE (swell arrow NNE 27 on the forecast page)
-    window=15,                     # swell window ~12-42 read off the map wedge, narrow bay mouth
+    window=35,                     # swell window ~12-42 read off the map wedge, narrow bay mouth
     ideal_swell_dir=(15, 40),      # NNE, centre of the window
 
     # Size and period (starting guesses, tune from real sessions)
@@ -162,7 +162,75 @@ SPOTS["liani_ammos"] = dict(
     notes="Bay open to the NNE on the Aegean side. Works on N/NNE wind-sea and swell with S/SW wind.",
 )
 
-# TODO: Davis, tinos, Crete (chrisi akti, falarsana)
+SPOTS["davis"] = dict(
+    name="Davis Beach",
+    region="Attica",               # east coast, Artemida/Loutsa, Petalioi Gulf side
+
+    # Location (from the map pin; wave_point() snaps to the nearest sea cell)
+    lat=37.954763,
+    lon=24.011061,
+
+    # Geometry, all "coming from" degrees
+    facing=25,                     # swell window centre, NNE (swell arrow NNE 19 on the forecast page)
+    window=35,                     # swell window ~7-43 read off the map wedge, narrow (Evia/Andros shelter the rest)
+    ideal_swell_dir=(10, 40),      # NNE
+
+    # Size and period (starting guesses, tune from real sessions)
+    min_hs=1.0,                    # nearest model cell is already inside the gulf, so a low floor
+    max_hs=3.0,                    # above this, closes out / too much
+    min_period=4.0,                # Aegean northerly wind sea is short and steep
+    ideal_period=(5.0, 8.0),
+
+    min_power_kw_m=5.0,      # below this: too weak
+    ideal_power_kw_m=15.0,    # full energy score at or above this
+
+    # Wind. The beach itself faces ~E/ENE (offshore blows from the WSW over the land), but the
+    # engine uses `facing` (25) for onshore detection, so N-NE (the wave-making wind, really
+    # cross-shore here) counts as onshore and gets a generous cap.
+    offshore_dir=(210, 290),
+    max_onshore_kn=22,             # N/NNE wind makes the waves here, but a gale turns it to mush
+    max_offshore_kn=20,
+    max_crossshore_kn=18,
+
+    # Type
+    break_type="beach/bay",
+    notes="East-facing Attica beach, narrow NNE swell window. Works on N/NNE wind-sea and swell with W/SW wind.",
+)
+
+SPOTS["chorefto"] = dict(
+    name="Chorefto",
+    region="Pelion",               # east coast of the Pelion peninsula, Aegean side
+
+    # Location (Wannasurf GPS for the beach just north of the village)
+    lat=39.45435,
+    lon=23.12218,
+
+    # Geometry, all "coming from" degrees
+    facing=55,                     # beach looks ENE/NE; mountains of Pelion behind it to the west
+    window=50,                     # swell window ~5-105, open to the Aegean from NNE round to E
+    ideal_swell_dir=(40, 85),      # ENE wind swell is what it mostly gets
+
+    # Size and period (starting guesses, tune from real sessions)
+    min_hs=1.2,                    # Wannasurf: starts working around 1.0-1.5 m
+    max_hs=3.5,                    # holds up to 3 m+, nobody reports it bigger
+    min_period=4.0,                # short-period Aegean wind swell
+    ideal_period=(5.0, 8.0),
+
+    min_power_kw_m=5.0,      # below this: too weak
+    ideal_power_kw_m=15.0,    # full energy score at or above this
+
+    # Wind, relative to facing 55 (SW is the best wind, blowing off the mountains)
+    offshore_dir=(185, 275),
+    max_onshore_kn=20,             # exposed beach: some wind makes the waves, a gale wrecks them
+    max_offshore_kn=20,
+    max_crossshore_kn=15,
+
+    # Type
+    break_type="beach",
+    notes="Sloppy sand beach break, short-period ENE wind swell. Short rides, cross currents on the right.",
+)
+
+# TODO: tinos, Crete (chrisi akti, falarsana)
 
 
 
