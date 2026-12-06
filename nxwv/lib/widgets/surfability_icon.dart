@@ -22,8 +22,8 @@ class SurfabilityIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Surfability surfability = surfEvent.label;
-    final Map<DateTime, double>? hourlyScores = surfEvent.hourlyScores;
-    final Map<DateTime, HourlyNotes>? hourlyNotes = surfEvent.hourlyNotes;
+    // final Map<DateTime, double>? hourlyScores = surfEvent.hourlyScores;
+    // final Map<DateTime, HourlyNotes>? hourlyNotes = surfEvent.hourlyNotes;
 
     final name = surfability.name;
     final color = surfability.color;

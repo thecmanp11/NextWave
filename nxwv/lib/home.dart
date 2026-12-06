@@ -1,9 +1,12 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:nxwv/about_us/ui/about_us.dart';
 import 'package:nxwv/utils/constants.dart';
 import 'package:nxwv/surf_events/scrolls/surf_event_grid.dart';
 import 'package:nxwv/surf_events/ui/surf_event_filters.dart';
+import 'package:nxwv/widgets/bottom_sheet.dart';
+import 'package:nxwv/widgets/launch_url.dart';
 import 'package:nxwv/widgets/multicolor_hamburger_icon.dart';
 import 'package:nxwv/widgets/surfability_ratings.dart';
 
@@ -93,8 +96,12 @@ class HomeBaseDrawer extends StatelessWidget {
               leading: const Icon(Icons.info_outline),
               title: const Text('About'),
               onTap: () {
-                Navigator.pop(context); // closes the drawer
-                // TODO: then navigate or do something
+                // Navigator.pop(context); // closes the drawer
+                NWBottomSheet.show(
+                  context,
+                  title: 'About Us',
+                  child: AboutUs(),
+                );
               },
             ),
             ListTile(

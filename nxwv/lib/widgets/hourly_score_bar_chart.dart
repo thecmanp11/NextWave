@@ -1,6 +1,7 @@
 // import 'package:flutter/material.dart';
 import 'package:flutter/material.dart';
 import 'package:nxwv/utils/constants.dart';
+import 'package:nxwv/utils/helpers.dart';
 
 import 'dart:math' as math;
 
@@ -142,6 +143,8 @@ class _HourlyScoreBarChartState extends State<HourlyScoreBarChart> {
               ),
             ),
           ),
+
+          // Surfability Tooltip
           if (tooltipText &&
               _hoveredDx != null &&
               (badNotesText != null || goodNotesText != null))
@@ -162,12 +165,14 @@ class _HourlyScoreBarChartState extends State<HourlyScoreBarChart> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        hourlySurfabilityScore.name,
-                        style: NwTextStyles.bodyLarge.c(
-                          hourlySurfabilityScore.color,
+                      if (_hoveredHour != null)
+                        Text(
+                          // hourlySurfabilityScore.name,
+                          convertMilitaryToTimeFormat(_hoveredHour!),
+                          style: NwTextStyles.bodyLarge.c(
+                            hourlySurfabilityScore.color,
+                          ),
                         ),
-                      ),
                       // ENCOURAGEMENT
                       if (goodNotesText != null)
                         Text(
