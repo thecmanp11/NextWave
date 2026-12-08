@@ -43,27 +43,25 @@ class _FlatTruckState extends State<FlatTruck>
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
-      child: Expanded(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // 3. Wrap the icon in an AnimatedBuilder and Transform.rotate
-            AnimatedBuilder(
-              animation: _animation,
-              builder: (context, child) {
-                return Transform.rotate(angle: _animation.value, child: child);
-              },
-              child: Icon(Icons.fire_truck, size: 200, color: kNwMint),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'FLAT',
-              style: NwTextStyles.title.c(kNwFlatRed).copyWith(fontSize: 50),
-            ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // 3. Wrap the icon in an AnimatedBuilder and Transform.rotate
+          AnimatedBuilder(
+            animation: _animation,
+            builder: (context, child) {
+              return Transform.rotate(angle: _animation.value, child: child);
+            },
+            child: Icon(Icons.fire_truck, size: 200, color: kNwMint),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'FLAT',
+            style: NwTextStyles.title.c(kNwFlatRed).copyWith(fontSize: 50),
+          ),
 
-            Text('There are no incoming swells to report at this time'),
-          ],
-        ),
+          Text('There are no incoming swells to report at this time'),
+        ],
       ),
     );
   }

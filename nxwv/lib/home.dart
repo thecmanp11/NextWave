@@ -43,9 +43,14 @@ class _HomeBaseState extends State<HomeBase> {
         ),
 
         centerTitle: true,
-        title: Text(
-          'NX🧿WV',
-          style: NwTextStyles.title.c(kNwMint).bold().copyWith(fontSize: 44),
+        title: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            'NX🧿WV',
+            maxLines: 1,
+            softWrap: false,
+            style: NwTextStyles.title.c(kNwMint).bold().copyWith(fontSize: 44),
+          ),
         ),
         leading: Image.asset(
           'assets/images/logo/next_wave_white.png',
@@ -56,22 +61,19 @@ class _HomeBaseState extends State<HomeBase> {
 
         actions: [
           // FILTERS
-          Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: IconButton(
-              tooltip: _showBottom ? 'Hide filter bar' : 'Show filter bar',
-              icon: Icon(
-                _showBottom
-                    ? Icons.filter_list_off_rounded
-                    : Icons.filter_list_rounded,
-                color: _showBottom
-                    ? kNwSurf.withValues(alpha: 0.66)
-                    : kNwPeri.withValues(alpha: 0.66),
-              ),
-              onPressed: () {
-                setState(() => _showBottom = !_showBottom);
-              },
+          IconButton(
+            tooltip: _showBottom ? 'Hide filter bar' : 'Show filter bar',
+            icon: Icon(
+              _showBottom
+                  ? Icons.filter_list_off_rounded
+                  : Icons.filter_list_rounded,
+              color: _showBottom
+                  ? kNwSurf.withValues(alpha: 0.66)
+                  : kNwPeri.withValues(alpha: 0.66),
             ),
+            onPressed: () {
+              setState(() => _showBottom = !_showBottom);
+            },
           ),
 
           // MENU

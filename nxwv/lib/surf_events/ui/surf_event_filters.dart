@@ -12,22 +12,27 @@ class SurfEventFilters extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      color: Colors.transparent,
-      // width: double.infinity,
-      width: MediaQuery.of(context).size.width * 0.75,
+    return SizedBox(
+      width: double.infinity,
       height: 48,
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
-          Text(
-            'Filters:',
-            style: NwTextStyles.bodyMedium.bold(),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Text('Filters:', style: NwTextStyles.bodyMedium.bold()),
           ),
-          SurfSpotFilterBox(filter: SurfSpotFilter.country),
-          SurfSpotFilterBox(filter: SurfSpotFilter.region),
-          SurfSpotFilterBox(filter: SurfSpotFilter.spot),
-
+          Expanded(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  SurfSpotFilterBox(filter: SurfSpotFilter.country),
+                  SurfSpotFilterBox(filter: SurfSpotFilter.region),
+                  SurfSpotFilterBox(filter: SurfSpotFilter.spot),
+                ],
+              ),
+            ),
+          ),
           ClearFiltersButton(),
         ],
       ),
