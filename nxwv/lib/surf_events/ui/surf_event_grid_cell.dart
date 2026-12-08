@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nxwv/utils/constants.dart';
-import 'package:nxwv/utils/models/spot_model.dart';
+import 'package:nxwv/utils/models/surf_spot_model.dart';
 import 'package:nxwv/utils/models/surf_event_model.dart';
 import 'package:nxwv/widgets/surfability_icon.dart';
 import 'package:nxwv/widgets/regional_icon.dart';
@@ -31,7 +31,7 @@ class SurfEventGridCell extends ConsumerWidget {
     // TODO: sexify
     final spotName = spotData == null ? spot : spotData.name;
 
-    print('$spotName - $startDate: ${hourlyNotes.length} notes');
+    // print('$spotName - $startDate: ${hourlyNotes.length} notes');
 
     return Container(
       height: 240,

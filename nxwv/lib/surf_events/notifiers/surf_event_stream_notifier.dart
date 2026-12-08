@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nxwv/surf_events/notifiers/surf_spot_filter_notifier.dart';
 import 'package:nxwv/utils/models/surf_event_model.dart';
 import 'package:nxwv/utils/services/surf_event_service.dart';
 
@@ -12,9 +13,25 @@ class SurfEventsStreamNotifier extends StreamNotifier<List<SurfEvent>> {
       yield const [];
       return;
     }
-    yield* ref
+
+    // which spots to filter
+    final surfSpotFilters = ref.watch(surfSpotFilterProvider);
+
+    // yield* ref
+    //     .watch(surfEventServiceProvider)
+    //     .streamDailySurfEvents(latestRunAt);
+
+    final surfEventStream = ref
         .watch(surfEventServiceProvider)
         .streamDailySurfEvents(latestRunAt);
+
+    yield* surfEventStream.map(
+      (events) => surfSpotFilters.isEmpty
+          ? events
+          : events
+                .where((event) => !surfSpotFilters.contains(event.spot))
+                .toList(),
+    );
   }
 }
 

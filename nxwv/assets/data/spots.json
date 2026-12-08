@@ -2,6 +2,7 @@
     "lagouvardos": {
         "name": "Lagouvardos",
         "region": "Peloponnese",
+        "country": "Greece",
         "lat": 37.091626,
         "lon": 21.58128,
         "facing": 260,
@@ -32,6 +33,7 @@
     "krokala": {
         "name": "Krokala",
         "region": "Peloponnese",
+        "country": "Greece",
         "lat": 36.83,
         "lon": 21.79,
         "facing": 265,
@@ -62,6 +64,7 @@
     "vouliagmeni": {
         "name": "Vouliagmeni",
         "region": "Attica",
+        "country": "Greece",
         "lat": 37.81,
         "lon": 23.78,
         "facing": 180,
@@ -92,6 +95,7 @@
     "messakti": {
         "name": "Messakti",
         "region": "Ikaria",
+        "country": "Greece",
         "lat": 37.63,
         "lon": 26.03,
         "facing": 350,
@@ -122,6 +126,7 @@
     "liani_ammos": {
         "name": "Liani Ammos",
         "region": "Evia",
+        "country": "Greece",
         "lat": 38.39391,
         "lon": 24.182784,
         "facing": 27,
@@ -152,6 +157,7 @@
     "davis": {
         "name": "Davis Beach",
         "region": "Attica",
+        "country": "Greece",
         "lat": 37.954763,
         "lon": 24.011061,
         "facing": 25,
@@ -182,6 +188,7 @@
     "chorefto": {
         "name": "Chorefto",
         "region": "Pelion",
+        "country": "Greece",
         "lat": 39.45435,
         "lon": 23.12218,
         "facing": 55,

@@ -16,6 +16,7 @@ class HomeBase extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.transparent,
       extendBodyBehindAppBar: true,
       appBar: AppBar(
         automaticallyImplyLeading: false,
@@ -56,13 +57,17 @@ class HomeBase extends StatelessWidget {
             ),
           ),
         ],
+
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(48),
+          child: SurfEventFilters(),
+        ),
       ),
       endDrawer: HomeBaseDrawer(),
 
       body: Column(
         children: [
-          SizedBox(height: 44),
-          // SurfEventFilters(),
+          SizedBox(height: 88),
           SurfEventGrid(),
         ],
       ),

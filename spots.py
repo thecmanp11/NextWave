@@ -2,6 +2,7 @@ SPOTS = {}
 SPOTS["lagouvardos"] = dict(
     name="Lagouvardos",
     region="Peloponnese",          # Messinia, west coast
+    country="Greece",
 
     # Location (beach itself; wave_point() snaps to the nearest sea cell)
     lat=37.091626,
@@ -35,6 +36,7 @@ SPOTS["lagouvardos"] = dict(
 SPOTS["krokala"] = dict(
     name="Krokala",
     region="Peloponnese",          # Messinia, southwest coast near Foinikounda
+    country="Greece",
 
     # Location (ESTIMATE from the map labels, TODO: drop real pin in)
     lat=36.83,
@@ -68,6 +70,7 @@ SPOTS["krokala"] = dict(
 SPOTS["vouliagmeni"] = dict(
     name="Vouliagmeni",
     region="Attica",               # Saronic Gulf, Athens Riviera
+    country="Greece",
 
     # Location (approximate, confirm against your pin; wave_point() snaps to nearest sea cell)
     lat=37.81,
@@ -100,6 +103,7 @@ SPOTS["vouliagmeni"] = dict(
 SPOTS["messakti"] = dict(
     name="Messakti",
     region="Ikaria",
+    country="Greece",
 
     # Location (approximate, confirm against your pin; wave_point() snaps to nearest sea cell)
     lat=37.63,
@@ -132,6 +136,7 @@ SPOTS["messakti"] = dict(
 SPOTS["liani_ammos"] = dict(
     name="Liani Ammos",
     region="Evia",                 # east coast of Evia, Aegean side near Aliveri/Klimaki
+    country="Greece",
 
     # Location (beach at the head of the bay; wave_point() snaps to the nearest sea cell)
     lat=38.393910,
@@ -165,6 +170,7 @@ SPOTS["liani_ammos"] = dict(
 SPOTS["davis"] = dict(
     name="Davis Beach",
     region="Attica",               # east coast, Artemida/Loutsa, Petalioi Gulf side
+    country="Greece",
 
     # Location (from the map pin; wave_point() snaps to the nearest sea cell)
     lat=37.954763,
@@ -200,6 +206,7 @@ SPOTS["davis"] = dict(
 SPOTS["chorefto"] = dict(
     name="Chorefto",
     region="Pelion",               # east coast of the Pelion peninsula, Aegean side
+    country="Greece",
 
     # Location (Wannasurf GPS for the beach just north of the village)
     lat=39.45435,

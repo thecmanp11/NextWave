@@ -6,6 +6,7 @@ def main() -> None:
 
     # hybrid
     # run_pipeline(download_data=False)
+    # run_pipeline(download_data=True, local_dump=True)
 
     # prod run
     run_pipeline()

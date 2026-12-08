@@ -7,11 +7,13 @@ class NWBottomSheet extends StatelessWidget {
     super.key,
     required this.child,
     this.title,
+    this.action,
     this.maxHeightFactor = _defaultMaxHeightFactor,
   });
 
   final Widget child;
   final String? title;
+  final Widget? action;
   final double maxHeightFactor;
 
   /// Helper to open the modal bottom sheet cleanly from anywhere.
@@ -19,6 +21,7 @@ class NWBottomSheet extends StatelessWidget {
     BuildContext context, {
     required Widget child,
     String? title,
+    Widget? action,
     // double maxHeightFactor = 0.9,
   }) {
     return showModalBottomSheet<T>(
@@ -27,6 +30,7 @@ class NWBottomSheet extends StatelessWidget {
       backgroundColor: Colors.transparent,
       builder: (context) => NWBottomSheet(
         title: title,
+        action: action,
         maxHeightFactor: _defaultMaxHeightFactor,
         child: child,
       ),
@@ -72,26 +76,38 @@ class NWBottomSheet extends StatelessWidget {
                   ),
                 ),
               ),
-              if (title != null) ...[
-                Row(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                      child: Image.asset(
-                        'assets/images/logo/wave_192.png',
-                        width: 24,
-                        height: 24,
-                        fit: BoxFit.contain,
-                      ),
-                    ),
-                    Text(
-                      title!,
-                      style: NwTextStyles.title.c(Colors.white).bold(),
+
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  // TITLE
+                  if (title != null) ...[
+                    Row(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          child: Image.asset(
+                            'assets/images/logo/wave_192.png',
+                            width: 24,
+                            height: 24,
+                            fit: BoxFit.contain,
+                          ),
+                        ),
+                        Text(
+                          title!,
+                          style: NwTextStyles.title.c(Colors.white).bold(),
+                        ),
+                      ],
                     ),
                   ],
-                ),
-                const SizedBox(height: 12),
-              ],
+
+                  // ACTION
+                  ?action,
+                ],
+              ),
+
+              const SizedBox(height: 12),
+
               Flexible(
                 child: SingleChildScrollView(
                   child: child,

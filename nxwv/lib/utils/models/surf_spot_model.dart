@@ -8,6 +8,7 @@ class SurfSpot {
     required this.id,
     required this.name,
     required this.region,
+    this.country = "Greece",
     required this.lat,
     required this.lon,
     required this.facing,
@@ -33,6 +34,7 @@ class SurfSpot {
   final String id;
   final String name;
   final String region;
+  final String country;
   final double lat;
   final double lon;
   final double facing;
@@ -69,6 +71,7 @@ class SurfSpot {
       id: id,
       name: json['name'] as String,
       region: json['region'] as String,
+      country: json['country'] as String,
       lat: (json['lat'] as num).toDouble(),
       lon: (json['lon'] as num).toDouble(),
       facing: (json['facing'] as num).toDouble(),
