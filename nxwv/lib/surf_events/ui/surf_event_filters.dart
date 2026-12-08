@@ -305,7 +305,14 @@ class ClearFiltersButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final surfSpotFilter = ref.watch(surfSpotFilterProvider);
     final bool hasFilters = surfSpotFilter.isNotEmpty;
+
+    // final int? filterCount = ref.watch(surfSpotFilterCountProvider);
+    final filterCount = surfSpotFilter.length;
+
+    print('filter count $filterCount');
+
     return IconButton(
+      tooltip: hasFilters ? 'Clear filters' : 'Unselect all',
       onPressed: () {
         if (hasFilters) {
           ref.invalidate(surfSpotFilterProvider);
@@ -313,10 +320,40 @@ class ClearFiltersButton extends ConsumerWidget {
           ref.read(surfSpotFilterProvider.notifier).unselectAll();
         }
       },
-      hoverColor: hasFilters ? kNwLBlue : kNwPeri.withValues(alpha: 0.66),
-      icon: Icon(
-        Icons.filter_alt_off_outlined,
-        color: hasFilters ? kNwFlatRed : kNwLBlue.withValues(alpha: 0.33),
+      hoverColor: hasFilters
+          ? kNwLBlue.withValues(alpha: 0.66)
+          : kNwPeri.withValues(alpha: 0.66),
+      icon: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Icon(
+            Icons.filter_alt_off_outlined,
+            color: hasFilters ? kNwFlatRed : kNwLBlue.withValues(alpha: 0.33),
+          ),
+
+          if (hasFilters)
+            Positioned(
+              top: -6,
+              right: -6,
+              child: Container(
+                constraints: const BoxConstraints(minWidth: 8, minHeight: 8),
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                decoration: BoxDecoration(
+                  color: kNwFlatRed.withValues(alpha: 0.66),
+                  shape: BoxShape.circle,
+                ),
+                alignment: Alignment.center,
+                child: Text(
+                  '$filterCount',
+                  style: const TextStyle(
+                    color: kNwNavy,
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }

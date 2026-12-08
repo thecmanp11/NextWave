@@ -6,12 +6,18 @@ import 'package:nxwv/utils/constants.dart';
 import 'package:nxwv/surf_events/scrolls/surf_event_grid.dart';
 import 'package:nxwv/surf_events/ui/surf_event_filters.dart';
 import 'package:nxwv/widgets/bottom_sheet.dart';
-import 'package:nxwv/widgets/launch_url.dart';
 import 'package:nxwv/widgets/multicolor_hamburger_icon.dart';
 import 'package:nxwv/widgets/surfability_ratings.dart';
 
-class HomeBase extends StatelessWidget {
+class HomeBase extends StatefulWidget {
   const new({super.key});
+
+  @override
+  State<HomeBase> createState() => _HomeBaseState();
+}
+
+class _HomeBaseState extends State<HomeBase> {
+  bool _showBottom = false;
 
   @override
   Widget build(BuildContext context) {
@@ -49,6 +55,26 @@ class HomeBase extends StatelessWidget {
         ),
 
         actions: [
+          // FILTERS
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: IconButton(
+              tooltip: _showBottom ? 'Hide filter bar' : 'Show filter bar',
+              icon: Icon(
+                _showBottom
+                    ? Icons.filter_list_off_rounded
+                    : Icons.filter_list_rounded,
+                color: _showBottom
+                    ? kNwSurf.withValues(alpha: 0.66)
+                    : kNwPeri.withValues(alpha: 0.66),
+              ),
+              onPressed: () {
+                setState(() => _showBottom = !_showBottom);
+              },
+            ),
+          ),
+
+          // MENU
           Builder(
             builder: (context) => IconButton(
               // icon: const Icon(Icons.menu),
@@ -58,16 +84,18 @@ class HomeBase extends StatelessWidget {
           ),
         ],
 
-        bottom: const PreferredSize(
-          preferredSize: Size.fromHeight(48),
-          child: SurfEventFilters(),
-        ),
+        bottom: _showBottom
+            ? const PreferredSize(
+                preferredSize: Size.fromHeight(48),
+                child: SurfEventFilters(),
+              )
+            : null,
       ),
       endDrawer: HomeBaseDrawer(),
 
       body: Column(
         children: [
-          SizedBox(height: 88),
+          SizedBox(height: _showBottom ? 88 : 66),
           SurfEventGrid(),
         ],
       ),
@@ -83,6 +111,7 @@ class HomeBaseDrawer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Drawer(
+      width: MediaQuery.of(context).size.width * 0.75,
       backgroundColor: kNwBkg,
       child: SafeArea(
         child: ListView(
