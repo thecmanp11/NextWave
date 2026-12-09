@@ -278,6 +278,15 @@ fn assess_waves(spot: &Spot, h: &Hour) -> WaveDecision {
     let sw2_t = h.secondary_swell.period.unwrap_or(sw1_t).max(0.0);
     let sw2_dir = h.secondary_swell.direction.unwrap_or(sw1_dir);
 
+    // TODO: maybe below - if VHM0_WW is null and sw1 and sw2 are both there... 
+    // adds linearly which underestimating ww_hs
+    // let combined_swell_var = sw1_hs.powi(2) + sw2_hs.powi(2);
+    // let ww_hs = h
+    //     .wind_sea
+    //     .hs
+    //     .unwrap_or((total_hs.powi(2) - combined_swell_var).max(0.0).sqrt())
+    //     .max(0.0);
+
     let combined_swell_hs = sw1_hs + sw2_hs;
     let ww_hs = h
         .wind_sea
