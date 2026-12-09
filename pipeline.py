@@ -110,6 +110,13 @@ def opt_or_fallback(primary, fallback) -> float | None:
     p = opt_float(primary)
     return p if p is not None else opt_float(fallback)
 
+def vtm01_to_energy_period(vtm01_val, vtm10_fallback=None):
+    p = opt_float(vtm01_val)
+    if p is not None and p > 0:
+        # Mean period (m0/m1) is systematically shorter than energy period (m-1/m0)
+        return p * 1.10
+    return opt_float(vtm10_fallback)
+
 def to_hour_records(df: pd.DataFrame, depth_m: float | None) -> list[dict]:
     records = []
     for ts, row in df.iterrows():
@@ -120,24 +127,29 @@ def to_hour_records(df: pd.DataFrame, depth_m: float | None) -> list[dict]:
             "depth_m": depth_m,
             "total": {
                 "hs": opt_float(row.get("VHM0")),
-                "period": opt_or_fallback(row.get("VTM10"), row.get("VTPK")),
+                # "period": opt_or_fallback(row.get("VTM10"), row.get("VTPK")),
+                "period": opt_or_fallback(row.get("VTPK"), row.get("VTM10")),
+                "energy_period": opt_or_fallback(row.get("VTM10"), row.get("VTPK")),
                 "direction": opt_float(row.get("VMDR")),
             },
             "wind_sea": {
                 "hs": opt_float(row.get("VHM0_WW")),
                 "period": opt_float(row.get("VTM01_WW")),
+                "energy_period": vtm01_to_energy_period(row.get("VTM01_WW"), row.get("VTM10")),
                 "direction": opt_float(row.get("VMDR_WW")),
             },
             "primary_swell": {
                 "hs": opt_float(row.get("VHM0_SW1")),
                 # "period": opt_float(row.get("VTM01_SW1")),
                 "period": opt_or_fallback(row.get("VTM01_SW1"), row.get("VTM10")),
+                "energy_period": vtm01_to_energy_period(row.get("VTM01_SW1"), row.get("VTM10")),
                 "direction": opt_float(row.get("VMDR_SW1")),
             },
             "secondary_swell": {
                 "hs": opt_float(row.get("VHM0_SW2")),
                 # "period": opt_float(row.get("VTM01_SW2")),
                 "period": opt_or_fallback(row.get("VTM01_SW2"), row.get("VTM10")),
+                "energy_period": vtm01_to_energy_period(row.get("VTM01_SW2"), row.get("VTM10")),
                 "direction": opt_float(row.get("VMDR_SW2")),
             },
             "wind_kn": float(row["wind_kn"]),

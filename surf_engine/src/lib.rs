@@ -32,7 +32,9 @@ pub const OFFSHORE_CLEAN_KN: f64 = 14.0;
 #[derive(Deserialize, Clone, Debug)]
 pub struct WaveSystem {
     pub hs: Option<f64>,
-    pub period: Option<f64>,
+    pub period: Option<f64>, // swell/feel period - VTPK or VTM01 for min_period and ideal_period
+    #[serde(default)]
+    pub energy_period: Option<f64>, // VTM10 for power_kw_m
     pub direction: Option<f64>,
 }
 
@@ -245,8 +247,12 @@ pub fn wave_power_kw_m(hs: Option<f64>, period_s: Option<f64>, depth_m: Option<f
 }
 
 impl WaveSystem {
+    pub fn effective_energy_period(&self) -> Option<f64> {
+        self.energy_period.or(self.period)
+    }
     pub fn power_kw_m(&self, depth_m: Option<f64>) -> f64 {
-        wave_power_kw_m(self.hs, self.period, depth_m)
+        // wave_power_kw_m(self.hs, self.period, depth_m)
+        wave_power_kw_m(self.hs, self.effective_energy_period(), depth_m)
     }
 }
 
@@ -272,34 +278,29 @@ fn assess_waves(spot: &Spot, h: &Hour) -> WaveDecision {
 
     let sw1_hs = h.primary_swell.hs.unwrap_or(0.0).max(0.0);
     let sw1_t = h.primary_swell.period.unwrap_or(total_t).max(0.0);
+    let sw1_te = h.primary_swell.effective_energy_period().unwrap_or(total_t).max(0.0);
     let sw1_dir = h.primary_swell.direction.unwrap_or(total_dir);
 
     let sw2_hs = h.secondary_swell.hs.unwrap_or(0.0).max(0.0);
     let sw2_t = h.secondary_swell.period.unwrap_or(sw1_t).max(0.0);
+    let sw2_te = h.secondary_swell.effective_energy_period().unwrap_or(sw1_te).max(0.0);
     let sw2_dir = h.secondary_swell.direction.unwrap_or(sw1_dir);
 
-    // TODO: maybe below - if VHM0_WW is null and sw1 and sw2 are both there... 
-    // adds linearly which underestimating ww_hs
-    // let combined_swell_var = sw1_hs.powi(2) + sw2_hs.powi(2);
-    // let ww_hs = h
-    //     .wind_sea
-    //     .hs
-    //     .unwrap_or((total_hs.powi(2) - combined_swell_var).max(0.0).sqrt())
-    //     .max(0.0);
-
-    let combined_swell_hs = sw1_hs + sw2_hs;
+    let combined_swell_var = sw1_hs.powi(2) + sw2_hs.powi(2);
+    let combined_swell_hs = combined_swell_var.sqrt();
     let ww_hs = h
         .wind_sea
         .hs
-        .unwrap_or((total_hs - combined_swell_hs).max(0.0))
+        .unwrap_or((total_hs.powi(2) - combined_swell_var).max(0.0).sqrt())
         .max(0.0);
     let ww_t = h.wind_sea.period.unwrap_or(total_t).max(0.0);
+    let ww_te  = h.wind_sea.effective_energy_period().unwrap_or(total_t).max(0.0);
     let ww_dir = h.wind_sea.direction.unwrap_or(total_dir);
 
     // Spectral energy proxies E ~ H^2 * T across partitions
-    let e_sw1 = if sw1_hs > 0.0 && sw1_t > 0.0 { sw1_hs.powi(2) * sw1_t } else { 0.0 };
-    let e_sw2 = if sw2_hs > 0.0 && sw2_t > 0.0 { sw2_hs.powi(2) * sw2_t } else { 0.0 };
-    let e_ww = if ww_hs > 0.0 && ww_t > 0.0 { ww_hs.powi(2) * ww_t } else { 0.0 };
+    let e_sw1 = if sw1_hs > 0.0 && sw1_te > 0.0 { sw1_hs.powi(2) * sw1_te } else { 0.0 };
+    let e_sw2 = if sw2_hs > 0.0 && sw2_te > 0.0 { sw2_hs.powi(2) * sw2_te } else { 0.0 };
+    let e_ww  = if ww_hs > 0.0 && ww_te > 0.0   { ww_hs.powi(2) * ww_te }   else { 0.0 };
     let e_parts = e_sw1 + e_sw2 + e_ww;
 
     // Variance-additive effective wave height (m_0 ~ H^2 / 16), capped at total_hs when known
