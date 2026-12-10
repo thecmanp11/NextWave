@@ -1,39 +1,42 @@
 import 'package:flutter/material.dart';
 
-const kNwSurf = Color.fromARGB(
-  255,
-  75,
-  255,
-  205,
-); // seafoam, make this for works
-const kNwMint = Color.fromARGB(
-  255,
-  131,
-  255,
-  147,
-); // more minty // make this for ON!
+// #83FF93 - MINTY - ON!
+const kNwMint = Color.fromARGB(255, 131, 255, 147);
 
+// #4BFFCD - SEAFOAM - WORKS
+const kNwSurf = Color.fromARGB(255, 75, 255, 205);
+
+// #35E6FF - light blue - SURFABLE
 const kNwLBlue = Color.fromARGB(255, 53, 230, 255);
 
+// #EBB4FF - periwinkle - slop
+const kNwPeri = Color.fromARGB(255, 235, 180, 255);
+
+// #001027 - Navy
 const kNwNavy = Color.fromARGB(255, 0, 16, 39);
+// #13000B - DARK Navy (background)
 final Color kNwBkg = HSLColor.fromColor(kNwNavy)
     .withLightness(
       (HSLColor.fromColor(kNwNavy).lightness - 0.04).clamp(0.0, 1.0),
     )
     .toColor();
 
-const kNwPeri = Color.fromARGB(255, 235, 180, 255);
-
+// #F44336
 const kNwFlatRed = Colors.red;
 
+// #FFAFAF
 const kCutePink = Color.fromARGB(255, 255, 175, 175);
 
+// #424242
 const kUnselectedGrey = Color.fromRGBO(66, 66, 66, 1);
 
+// #606060
 const kLightGrey = Color.fromRGBO(96, 96, 96, 1);
 
+// #000000
 const kDarkBlack = Colors.black;
 
+//
 /// Base color-agnostic text styles (Fonts, sizes, weights, heights)
 class NwTextStyles {
   // Headings & Titles
