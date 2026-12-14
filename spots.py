@@ -155,7 +155,7 @@ SPOTS["liani_ammos"] = dict(
     ideal_period=(5.0, 10.0),
 
     min_power_kw_m=5.0,      # below this: too weak
-    ideal_power_kw_m=15.0,    # full energy score at or above this
+    ideal_power_kw_m=10.0,    # full energy score at or above this
 
     # Wind, relative to facing 27 (offshore blows from the SSW, over the land)
     offshore_dir=(165, 250),
@@ -238,7 +238,75 @@ SPOTS["chorefto"] = dict(
     notes="Sloppy sand beach break, short-period ENE wind swell. Short rides, cross currents on the right.",
 )
 
-# TODO: tinos, Crete (chrisi akti, falarsana)
+SPOTS["xania"] = dict(
+    name="Xania",
+    region="Crete",                # north coast, Chania side
+    country="Greece",
+
+    # Location (wave_point() snaps to the nearest sea cell)
+    lat=35.512524,
+    lon=23.993221,
+
+    # Geometry, all "coming from" degrees
+    facing=5,                      # beach looks N (coast runs E-W, sea to the north)
+    window=50,                     # swell window ~315-55, open N, shaded by the headland to the W
+    ideal_swell_dir=(330, 30),     # NNW to NNE, centre of the window
+
+    # Size and period (starting guesses, tune from real sessions)
+    min_hs=1.0,                    # model Hs is offshore, so keep the floor low and under-estimate
+    max_hs=3.5,                    # open to the Cretan Sea, so it can handle some size
+    min_period=4.0,                # northerly wind sea is short and steep
+    ideal_period=(5.0, 10.0),
+
+    min_power_kw_m=5.0,            # below this: too weak
+    ideal_power_kw_m=10.0,         # full energy score at or above this
+
+    # Wind, relative to facing 5 (offshore blows from the S/SW, over the land)
+    offshore_dir=(150, 225),
+    max_onshore_kn=18,             # N wind makes the waves, but a meltemi gale wrecks them
+    max_offshore_kn=20,
+    max_crossshore_kn=15,
+
+    # Type
+    break_type="beach",
+    notes="North-facing Chania beach. Works on N/NNW wind-sea and swell with S/SW wind.",
+)
+
+SPOTS["falasarna"] = dict(
+    name="Falasarna",
+    region="Crete",                # far west coast, Chania prefecture
+    country="Greece",
+
+    # Location (wave_point() snaps to the nearest sea cell)
+    lat=35.493964,
+    lon=23.575371,
+
+    # Geometry, all "coming from" degrees
+    facing=275,                    # long N-S beach looks W (sea due west of the coast)
+    window=50,                     # swell window ~225-325, Gramvousa headland shades the NNW, Cape Koutri the SSW
+    ideal_swell_dir=(255, 305),    # WSW to NW, the usual Med swell lane
+
+    # Size and period (starting guesses, tune from real sessions)
+    min_hs=1.0,                    # model Hs is offshore, so keep the floor low and under-estimate
+    max_hs=3.5,                    # open to the W, holds some size before it closes out
+    min_period=4.0,                # short-fetch Med chop floor
+    ideal_period=(6.0, 10.0),
+
+    min_power_kw_m=5.0,            # below this: too weak
+    ideal_power_kw_m=15.0,         # full energy score at or above this
+
+    # Wind, relative to facing 275 (offshore blows from the E, over the land)
+    offshore_dir=(50, 140),
+    max_onshore_kn=12,             # W/NW wind is onshore here and gets messy fast (windsurf territory)
+    max_offshore_kn=20,
+    max_crossshore_kn=15,
+
+    # Type
+    break_type="beach",
+    notes="Long exposed W-facing sand beach on Crete's west coast. Works on W/NW swell with E/SE wind.",
+)
+
+# TODO: tinos
 
 
 
