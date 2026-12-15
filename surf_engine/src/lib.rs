@@ -568,6 +568,7 @@ pub fn evaluate(spot: &Spot, h: &Hour) -> HourEval {
 }
 
 // return data
+// TODO: python drops empty hours so separate surf windows by timestamp diff NOT index distance
 pub fn sessions(spot: &str, evals: &[HourEval], min_hours: usize) -> Vec<Session> {
     let mut spans: Vec<(usize, usize)> = Vec::new();
     for (i, e) in evals.iter().enumerate() {

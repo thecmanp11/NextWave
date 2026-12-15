@@ -78,7 +78,7 @@ def get_waves_at_cell(ds: xr.Dataset, i: int, j: int) -> pd.DataFrame:
     df.index.name = "time"
     return df.sort_index()
 
-
+# TODO: this gets wind data once FOR EACH spot... find a way to gather all spot info first and run one batch call
 def get_wind(lat: float, lon: float, days: int = FORECAST_DAYS) -> pd.DataFrame:
     params = dict(
         latitude=lat,
@@ -117,6 +117,7 @@ def vtm01_to_energy_period(vtm01_val, vtm10_fallback=None):
         return p * 1.10
     return opt_float(vtm10_fallback)
 
+# TODO: if wave direction is null, Rust treats defaults to the IDEAL direction from the spot... this can falsely be positive
 def to_hour_records(df: pd.DataFrame, depth_m: float | None) -> list[dict]:
     records = []
     for ts, row in df.iterrows():
@@ -222,6 +223,10 @@ def run_pipeline(download_data=True, local_dump=False):
 
         # chronological order across all spots
         # events.sort(key=lambda e: e["start"])
+
+        # TODO: if there are no events found, it will write nothing, 
+        # so the webpage will NEVER show "FLAT" bc it can never be empty bc it's always showing the last pull WHICH had data
+        # TODO: write a SINGLE firestore collection with one doc that just records latest run datetime
 
         # write data to firestore
         n = write_surf_events(events)
